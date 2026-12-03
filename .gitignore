@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+dist/
+out/
+.remotion/
+public/generated/video/*
+!public/generated/video/.gitkeep
+public/generated/final/*
+!public/generated/final/.gitkeep
+.env.example

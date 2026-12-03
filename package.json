@@ -1,0 +1,28 @@
+{
+  "name": "video_creation",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "build": "remotion render src/index.ts MainVideo out/edited-reel.mp4 --port=3344",
+    "verify:ffmpeg": "node scripts/verify-ffmpeg.js",
+    "verify:studio": "node scripts/verify-studio.js",
+    "verify:gemini": "node scripts/verify-gemini.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/genai": "^3.2.0",
+    "@remotion/cli": "^4.0.543",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "dotenv": "^18.0.10",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.543",
+    "typescript": "^7.0.2"
+  }
+}

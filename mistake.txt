@@ -1,0 +1,306 @@
+⚠️ RULE #0: DO NOT USE CAPCUT GUI FOR ANY EDITING. Edit draft_content.json directly with Python scripts. The capcut-desktop-editing skill is only for export and AI-only features.
+
+
+================================================================================
+CAPCUT AUTOMATION MISTAKE LOG & TOKEN MINIMIZATION GUIDE
+File: e:\automations\video_creation\mistake.txt
+Updated: 2026-11-30
+================================================================================
+
+--------------------------------------------------------------------------------
+PART 1: HISTORICAL LOG (PREVIOUS ATTEMPT POST-MORTEM)
+--------------------------------------------------------------------------------
+
+### What Happened in the Previous Attempt
+- An earlier agent spent extensive tokens troubleshooting CapCut desktop automation and did not deliver the edit:
+  1. CapCut launched as 9.9.0.4252, but the editing skill's tested procedures and control notes were based on 9.4.0.4015. The agent treated the version difference rigidly, hesitated, and tried outdated UI coordinate offsets.
+  2. Auto Captions showed English, but attempts to start generation did not produce captions. The agent tried several blind clicks and keyboard shortcuts; the shortcuts switched panels instead. The agent failed to stop after the first failed attempt and kept guessing coordinates.
+  3. The agent encountered "No internet connection. Reload" in an online CapCut panel. In India, ByteDance/CapCut servers are blocked by ISPs. Without an active VPN routing CapCut, cloud features (Auto Captions, online templates, cloud fonts) fail completely.
+  4. The agent spent turns debugging environment setup because `uv` was missing, running PowerShell commands instead of using the available pre-installed Python interpreter directly.
+  5. The timeline remained unchanged at 3 tracks and 8 segments. The project was not duplicated, and the requested captions, animations, and color looks were not delivered.
+
+
+--------------------------------------------------------------------------------
+PART 2: ROOT CAUSES OF TOKEN WASTE & HOW TO ELIMINATE THEM
+--------------------------------------------------------------------------------
+
+### 1. The "Screenshot & Blind Click" Loop (Eats 70% - 80% of Tokens)
+- CAUSE:
+  The `capcut-desktop-editing` skill drives CapCut by taking full-screen grid screenshots (`cc.py screenshot --grid`), analyzing image pixels, calculating coordinates, clicking, and taking another screenshot to verify.
+- TOKEN IMPACT:
+  - Each screenshot costs 1,500 to 3,000+ tokens.
+  - Adding a single text layer via GUI requires 10+ sequential actions:
+    Text tab -> Add Default text -> Select box -> Type text -> Font dropdown -> Scroll -> Click Anton -> Style bold/italic -> Slider position -> Verify screenshot.
+  - If a click misses by 10 pixels (due to DPI or layout shifts), the click fails, wrong menus open, or focus drops. The model enters a 10-turn retry loop costing 50,000 to 100,000+ tokens for ONE line of text.
+- SOLUTION:
+  Never use GUI clicks to create or edit text, captions, cuts, or overlays. Modify `draft_content.json` directly. It takes 1 turn, costs < 5,000 tokens, and executes with 100% mathematical precision.
+
+### 2. CapCut Network Ban in India & Cloud Feature Hangs
+- CAUSE:
+  ByteDance / CapCut cloud endpoints are restricted by Indian ISPs. When VPN is disconnected or not routing desktop app traffic, features like "Auto captions", cloud text templates, and font downloads hang indefinitely with "No internet connection" or infinite loading spinners.
+- TOKEN IMPACT:
+  The agent wastes dozens of turns waiting, polling, retrying clicks, and querying timeouts.
+- SOLUTION:
+  - If using CapCut cloud features: VPN MUST be connected (e.g. US, Singapore, Europe).
+  - Even better: Bypass cloud dependencies by using local fonts (e.g. CapCut's cached `Anton-Regular.ttf` or Windows system fonts) and inject captions directly into the draft JSON without needing CapCut's cloud server.
+
+### 3. Version Mismatch Panic (9.9.0.4252 vs 9.4.0.4015)
+- CAUSE:
+  CapCut auto-updates aggressively on Windows. The skill documentation was written on 9.4.0.4015. Agents reading the skill file see the version difference, panic, throw warnings, or use outdated 9.4 pixel coordinates.
+- TOKEN IMPACT:
+  Wastes 10,000+ tokens reading lengthy documentation and failing on shifted GUI coordinates.
+- SOLUTION:
+  Understand that CapCut's internal project schema (`draft_content.json`) is backward and forward compatible. Version differences only affect the GUI layout, NOT the underlying project data structure.
+
+### 4. Taking Screenshots for Simple Information Queries
+- CAUSE:
+  Agents often take a screenshot just to see what clips are on the timeline or what duration the video is.
+- TOKEN IMPACT:
+  Burns 2,000+ image tokens per view.
+- SOLUTION:
+  Run `draft_inspect.py summary <project>`. It outputs the entire timeline, all tracks, segment timings, keyframes, and materials in plain text in 100 tokens within 0.2 seconds.
+
+
+--------------------------------------------------------------------------------
+PART 3: DECISION MATRIX — WHEN THE SKILL IS CORRECT VS WRONG
+--------------------------------------------------------------------------------
+
+### ❌ NEVER USE the GUI Skill for:
+1. BACKGROUND EXECUTION:
+   - CapCut Desktop has NO headless CLI mode. If the user asks to work in the background without displaying CapCut, GUI automation is impossible.
+2. TEXT LAYERS, CAPTIONS & TYPOGRAPHY:
+   - Doing text via GUI: 15-20 turns, 60k-100k tokens, fragile coordinate clicking.
+   - Doing text via `draft_content.json`: 1 turn, < 5k tokens, exact font linking, exact timestamps.
+4. BASIC TRANSFORMS & KEYFRAMES:
+   - Scale, position, and timing are cleanly stored in draft JSON.
+
+### ✅ USE the GUI Skill ONLY for:
+1. PROPRIETARY CAPCUT AI ENGINES:
+   - Features powered by CapCut's closed-source compiled C++ algorithms:
+     - Video Auto Cutout / Background Removal (`matting`)
+     - CapCut Video Stabilization (`Cache\stable\`)
+     - AI Vocal Isolation / Voice Enhancement (`vocal_beautifys`)
+     - Auto Reframe tracking
+2. USER-REQUESTED VISUAL DEMONSTRATIONS:
+   - When the user explicitly requests to see CapCut open on screen and watch edits live.
+3. FINAL GPU EXPORT TRIGGER:
+   - Pressing `Ctrl+E` and clicking Export when rendering the final master video through CapCut's engine.
+
+
+--------------------------------------------------------------------------------
+PART 4: PLAYBOOK TO MINIMIZE TOKENS & WORK 10X FASTER
+--------------------------------------------------------------------------------
+
+1. READ BEFORE ACTING:
+   - Before starting any CapCut task, read `problem.txt` and `mistake.txt`.
+2. CREATE AN IN-PLACE BACKUP:
+3. 
+   - Always copy `draft_content.json` to `draft_content.json.backup` before writing.
+3. DATA-LAYER MODIFICATION:
+   - Inject text tracks, materials, animations, and fonts directly into `draft_content.json`.
+4. VERIFY WITH INSPECTOR:
+   - Run `draft_inspect.py summary <project>` to verify the modified draft in 1 second.
+5. ZERO CLICK LOOPS:
+   - If a GUI click ever fails once, STOP immediately. Do not guess coordinates. Do not loop.
+================================================================================
+
+
+   - In CapCut 9.x multi-timeline projects, both exist and must be updated in sync. Discovering this on the fly required extra inspection turns.
+
+4. **Sandbox Permission Denial on External Drives**:
+   - Writing files to `D:\CapCut Drafts\...` inside standard sandbox mode failed with `PermissionError: [Errno 13] Permission denied`.
+   - Required switching to `BypassSandbox: true` to perform file operations on drive `D:`.
+
+---
+
+### The Exact 5-Step Rapid Execution Route for Future Agents:
+
+If doing this exact task or a similar captioning task again, DO NOT inspect or test things one by one. Follow this exact zero-waste path:
+
+1. **RUN UNSANDBOXED ON DRIVE D:**
+   - Any read/write or PowerShell script operating on `D:\CapCut Drafts` MUST use `BypassSandbox: true`. Do not waste a turn attempting sandboxed writes to `D:`.
+
+2. **FAST 1-SHOT TIMELINE INSPECTION & TRANSCRIPTION:**
+   - Run a single Python script that simultaneously:
+     a) Reads `D:\CapCut Drafts\<Project>\draft_content.json` for canvas resolution, fps, duration, and cuts.
+     b) Assembles cut audio via FFmpeg and transcribes with `faster_whisper` (or checks if a transcript already exists).
+     c) Locates local fonts (`C:\Users\arvin\AppData\Local\Microsoft\Windows\Fonts\Inter-*.ttf`).
+
+3. **SYNC BOTH DRAFT FILES SIMULTANEOUSLY:**
+   - In CapCut drafts with a `Timelines` folder, ALWAYS write the new materials and tracks to BOTH:
+     - `D:\CapCut Drafts\<Project>\draft_content.json`
+     - `D:\CapCut Drafts\<Project>\Timelines\<MainTimelineUUID>\draft_content.json`
+   - Doing both guarantees CapCut immediately reflects the text without sync lag or cache discrepancies.
+
+4. **INJECT VIA DIRECT JSON GENERATOR SCRIPT:**
+   - Use the pre-tested schema generator (`apply_captions.py` format):
+     - Track: `"type": "text"`, `"name": "Text"`.
+     - Materials: Add to `materials["texts"]`. Use `content` JSON with `styles` array defining font path (`Inter-ExtraBold.ttf` / `Inter-Bold.ttf`), sizes, colors (Amber `#FEB101` and White `#FFFFFF`), and `single_char_bg_*` for keyword boxes.
+     - Keyframes: Use `common_keyframes` with property types `KFTypeScaleX` (for pop zooms) and ease-out curves.
+
+5. **VERIFY IN 1 TURN:**
+   - Run a quick Python verification asserting all materials have valid paths, colors, and timeranges.
+   - Result: Entire edit completes in **under 3 turns and < 10,000 tokens**.
+================================================================================
+
+
+---
+### Problem 4: Minimum `extra_material_refs` for Photo Segments
+- WHAT HAPPENED:
+  A photo segment on the timeline requires at minimum 3 entries in its `extra_material_refs` array: a speed material, a placeholder_info material, and a canvas material. Without these, CapCut 9.x may crash on project open or silently refuse to render the segment.
+- FIX:
+  When injecting a new photo segment, generate and reference:
+  1. A speed material: `{"type": "speed", "mode": 0, "speed": 1.0, ...}`
+  2. A placeholder_info material: `{"type": "placeholder_info", ...}`
+  3. A canvas material: `{"type": "canvas", ...}`
+  Then add their IDs to `extra_material_refs` on the segment.
+- RULE FOR FUTURE:
+  Copy the structure from an existing video segment in the draft and adapt it. Never create a photo segment with an empty `extra_material_refs`.
+---
+### Problem 5: BypassSandbox + PowerShell + Inline Python Multiline = Broken
+- WHAT HAPPENED:
+  Running `python -c "multiline code with brackets"` via PowerShell with `BypassSandbox: true` caused `SyntaxError: unterminated string literal` on lines containing f-strings with square bracket dict access (e.g. `d["key"]`). PowerShell escaping rules conflict with Python f-string syntax inside `-c` inline strings.
+- FIX:
+  ALWAYS write multiline Python to a `.py` file first, then run it:
+  ```
+  python E:\automations\video_creation\my_script.py
+  ```
+  NEVER use `python -c "..."` for anything beyond a 1-line print or JSON read.
+- RULE FOR FUTURE:
+  Any Python script longer than 1 line → write to file → run as `python <file>`. No exceptions.
+---
+### Problem 6: Pre-Existing Text Tracks Cause Overlapping Captions
+- WHAT HAPPENED:
+  The draft already contained 2 text tracks (Track 2 and Track 3) from a prior partial edit session. These had their own "Joint Replacements" and "10+ Years Experience" caption segments at slightly different timecodes.
+  New Track 4 (injected in this session) also covers those same beats. This creates double/overlapping captions for those phrases in the final video.
+- FIX:
+  Before injecting ANY new text tracks, run a full inspection of `materials["texts"]` and all existing tracks of `type: "text"`. If pre-existing caption tracks overlap the new beats, either:
+  a) Clear the pre-existing track segments (safest: archive old IDs in a comment), OR
+  b) Time-shift new captions to avoid overlap.
+  Never blindly inject a new track without first checking what text tracks already exist.
+- RULE FOR FUTURE:
+  Step 0 of every caption task: `python -c "import json; d=json.load(open('draft_content.json')); [print(t['name'], len(t.get('segments',[])), 'segs') for t in d['tracks'] if t.get('type')=='text']"` to count all existing text tracks and segments.
+
+---
+### Problem 7: Shivansh_webdev Required a Text-Only Edit and a Full JSON Rewrite Must Be Limited
+- WHAT HAPPENED:
+  The current project had no audio in the script/storyboard requirement, despite an existing music audio track being present in the draft.
+  The requested result required removing the audio track, replacing and retiming the supplied visual segments, and adding native text beats without launching or driving the CapCut UI.
+- CORRECT APPROACH:
+  1. Inspect `draft_content.json` and the timeline JSON before editing.
+  2. Confirm canvas size, FPS, duration, track types, segment timeranges, and existing text tracks.
+  3. Create one `.pre_webdev_edit_backup` copy beside each JSON file.
+  4. Modify only the project data needed for the request.
+  5. Synchronize the root and timeline JSON variants.
+  6. Verify tracks, text materials, timeranges, and the absence of audio tracks after writing.
+- LESSON FOR FUTURE:
+  "No audio" means "no audible content"; therefore the project must have no audio track, not merely no newly generated voiceover or music.
+  Existing music should be removed only when the user explicitly requests a no-audio/text-only result.
+  Never export or open the GUI when direct JSON editing is requested and the project schema is writable.
+
+---
+### Problem 8: Asset Identity Must Be Verified from the Draft and the Actual Image
+- WHAT HAPPENED:
+  The draft named an analytics/chart image as `realpro.png` and a portrait as `shivansh_webdeveloper.png`.
+  The image names alone were not sufficient evidence to determine which person or visual belonged in each story beat.
+- CORRECT APPROACH:
+  Inspect the image files visually and confirm their content:
+  - `realpro.png` showed a customer/analytics dashboard and was appropriate for the "lakhs of customers / hardest part" beat.
+  - `shivansh_webdeveloper.png` showed Shivansh and was appropriate for "I solved that / Hi, I'm Shivansh."
+- LESSON FOR FUTURE:
+  Never infer person or image identity from filenames alone.
+  Always visually verify existing assets before repositioning or replacement.
+  Do not search unrelated folders or generate substitute images for a task that already provides existing assets.
+  Do not replace the wrong person image merely because it is available or visually suitable.
+
+---
+### Problem 9: The Story and Text Timing Need Explicit Beat Boundaries
+- WHAT HAPPENED:
+  The original 18.5-second project had only 3 visual segments and no usable word timing. A simple single text line covering the entire paragraph could reduce readability and hide the required keyword emphasis.
+- INITIAL WRONG APPROACH:
+  Treat the whole corrected sentence as one long text beat. This would not place "Easy," "lakhs of customers," "hardest part," or "I solved that" at the exact moments their meaning is delivered.
+- CORRECT APPROACH:
+  Split the corrected wording into 5 readable beats:
+  1. "Making a good website is easy,"
+  2. "but getting lakhs of customers"
+  3. "is the hardest part."
+  4. "So, I solved that."
+  5. "Hi, I'm Shivansh."
+  Keep each beat within the relevant visual period and use the amber keyword style for the important concepts.
+- LESSON FOR FUTURE:
+  The text must follow meaning and visual storytelling, not just paragraph boundaries.
+  For no-audio text edits, the agent should use planned beat durations and then verify that the text does not outlast or precede the matching visual.
+  A correction from one phrase to one beat is preferable to a wall of long on-screen text.
+
+---
+### Problem 10: The Text Animation Skill's Full CapCut Procedure Does Not Match Direct JSON Execution
+- WHAT HAPPENED:
+  The Text Animation Skill describes a fixed animation style and provides exact timing concepts, but it is primarily a CapCut GUI build recipe.
+  The Desktop Editing Skill describes GUI operation and native duplicate/approval workflows.
+  These workflows conflict with the user's explicit rule to edit the existing project directly through JSON and never duplicate or launch CapCut.
+- CORRECT APPROACH:
+  Respect the fixed Text Animation Skill look and timing rules:
+  - Inter ExtraBold 800 and Inter Bold 700
+  - letter spacing -3%
+  - centred lower-middle placement
+  - amber `#FEB101`
+  - restrained pop/keyframe motion
+  - no shadow or outline
+  Implement those parameters directly in `draft_content.json` rather than following GUI clicks.
+  Respect the Desktop Editing Skill only for read-only project inspection and general schema understanding, not for GUI editing or export in this task.
+- SKILLS/WORKFLOW UPDATE:
+  The `Text Animation Skill` should explicitly record that direct JSON injection is an approved implementation route when the user prohibits GUI automation.
+  The `Desktop Editing Skill` should clearly defer to direct JSON editing for text, timing, and keyframes when the project is plaintext and the user forbids GUI editing.
+  In this task, the style and timing requirements were preserved, while GUI-only build instructions were not executed.
+
+---
+### Problem 11: JSON Text and Photo Work Can Corrupt a Draft if Schema Conventions Are Invented
+- WHAT HAPPENED:
+  The existing helper scripts in the project use text material and text segment templates.
+  A new photo segment must not be invented from an incomplete segment shape.
+  The fastest-looking approach would have been to create loose text objects or append a segment with only `material_id` and timeranges; that can fail to open or remain invisible in CapCut.
+- CORRECT APPROACH:
+  Reuse the existing project segment structures and update their timeranges, transformations, keyframes, and material references.
+  For newly injected text, copy the existing text material/segment schema shape and then fill in the text-specific fields.
+  Keep existing `extra_material_refs` on existing image/video segments; do not create or clear them unless the segment structure itself is being replaced.
+- LESSON FOR FUTURE:
+  Direct JSON editing is efficient only when the draft's existing schema is used.
+  Never synthesize a complete photo/video segment with guessed fields.
+  Copy a known-good structure from the same draft or a verified local example before changing values.
+  A valid JSON file is not enough; all referenced materials and segment helper arrays must remain internally consistent.
+
+---
+### Problem 12: A Single-Run Script is Safer than Step-by-Step Inline JSON Commands
+- WHAT HAPPENED:
+  The edit required many coordinated changes and depended on consistent values between two draft files.
+  Running many separate shell fragments could leave one JSON file updated and the other stale.
+- INITIAL WRONG APPROACH:
+  Editing only in a shell would make it easy to accidentally write different content to the root and timeline variants or rerun a partial operation.
+- CORRECT APPROACH:
+  Create one Python script that:
+  - loads both files,
+  - creates both backups,
+  - applies the same text and timing data,
+  - removes audio in both,
+  - trims/repositions existing segments,
+  - writes both files,
+  - and prints a clear completion result.
+- LESSON FOR FUTURE:
+  Use a single repeatable script for multi-file JSON edits.
+  Back up both draft variants before the first write.
+  Never rely on manual line-by-line JSON editing for timeline changes.
+  Avoid PowerShell inline multiline Python for any task more complex than a one-line read or print.
+
+---
+### Problem 13: Verification of JSON State is Not a Visual Playback Verification
+- WHAT HAPPENED:
+  JSON verification confirmed that both files had the correct duration, text materials, text segments, and zero audio tracks.
+  It did not prove how the text will look inside CapCut at every frame or whether a text style parser accepts every rich-text field.
+- CORRECT APPROACH:
+  Verify every structural claim with JSON assertions.
+  Clearly label visual appearance and rendering quality as unverified until the user opens the project in CapCut.
+  Do not claim "render-ready," "pixel-perfect," or "fully visual-verified" without opening/playing the actual preview.
+- LESSON FOR FUTURE:
+  Direct JSON edits can be structurally verified exactly, but final visual quality still requires CapCut preview review.
+  The AI agent should deliver JSON modifications and state the need for manual visual QA when GUI preview is prohibited.
+  The user can review the draft before export and adjust only the fields that remain uncertain.

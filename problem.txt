@@ -1,0 +1,65 @@
+================================================================================
+CAPCUT PROJECT PROBLEM LOG & TECHNICAL DISCOVERIES
+File: e:\automations\video_creation\problem.txt
+Project: D:\CapCut Drafts\editthiseone
+Created: 2026-11-30
+================================================================================
+
+[ISSUE-001] Skill GUI Automation vs Background Execution Requirement
+- Date: 2026-11-30
+- Description / Problem:
+  The `capcut-desktop-editing` skill documentation assumes running CapCut as a visible desktop GUI application using `cc.py` (simulating mouse clicks, screen coordinates, and keyboard shortcuts). However, the user specifically instructed: "I don't want you to launch or display CapCut. Work in the background and let me know when the task is complete. Do not duplicate my project. Work directly on the existing project."
+- Cause:
+  CapCut Desktop for Windows has no native headless CLI mode. Running the GUI directly interrupts the user's desktop focus, moves the mouse, and displays windows over active work.
+- Solution:
+  Perform the edit directly on the project's native data structure (`draft_content.json`) in the background. CapCut projects are stored as structured JSON. By adhering strictly to CapCut's native schema for `tracks` (type 'text') and `materials['texts']`, `materials['material_animations']`, we inject fully editable, native caption layers directly without launching the GUI.
+- How to avoid next time:
+  When background execution is requested, inspect the draft JSON structure and apply schema-compliant modifications directly to `draft_content.json` instead of attempting UI-level mouse automation.
+
+--------------------------------------------------------------------------------
+
+[ISSUE-002] CapCut Version Discrepancy (9.9.0.4252 vs 9.4.0.4015)
+- Date: 2026-11-30
+- Description / Problem:
+  Previous AI agent runs failed or aborted with: "CapCut launched as 9.9.0.4252, but the editing skill's tested on 9.4.0.4015".
+- Cause:
+  The skill's reference files were calibrated against CapCut 9.4.0.4015. CapCut auto-updates to 9.9.0.4252 on the user's system. Agents relying on hardcoded UI coordinate offsets failed because UI button positions shifted between versions.
+- Solution:
+  Background draft modification bypasses GUI layout shifts entirely. The underlying draft JSON format (`draft_content.json`) remains fully forward/backward compatible between 9.4 and 9.9.
+- How to avoid next time:
+  Never rely on hardcoded pixel coordinates or abort due to version bumps. Use data-layer modifications or dynamic grid inspection.
+
+--------------------------------------------------------------------------------
+
+[ISSUE-003] Font Availability for "Anton" and "Italic"
+- Date: 2026-11-30
+- Description / Problem:
+  User requested styling with Anton and Italic fonts. `Anton` was not installed in Windows' global `C:\Windows\Fonts` directory.
+- Cause:
+  CapCut stores downloaded/cloud fonts in its local application cache (`C:\Users\arvin\AppData\Local\CapCut\User Data\Cache\AITextTemplate\Resource\4550512619196986278\Anton-Regular.ttf`) rather than installing them to Windows system fonts.
+- Solution:
+  Referenced the exact cached `Anton-Regular.ttf` path inside `content["styles"][]["font"]["path"]` and paired it with Windows system `C:/Windows/Fonts/ariali.ttf` for clean italic secondary text, using CapCut's rich-text character range spans.
+- How to avoid next time:
+  Search `AppData\Local\CapCut\User Data\Cache` for custom fonts downloaded via CapCut when they do not appear in `C:\Windows\Fonts`.
+
+--------------------------------------------------------------------------------
+
+[ISSUE-004] Project Safety Without Full Duplicate
+- Date: 2026-11-30
+- Description / Problem:
+  The skill recommends duplicating the entire project via CapCut UI, but the user explicitly requested: "Do not duplicate my project. Work directly on the existing project, but be extremely careful not to damage or overwrite unrelated files."
+- Cause:
+  Duplicating creates redundant draft folders and clutters the user's project list.
+- Solution:
+  Created an in-place snapshot backup `draft_content.json.pre_caption_backup` in `D:\CapCut Drafts\editthiseone` before modifying `draft_content.json`. Unrelated files, assets, and caches remain completely untouched.
+- How to avoid next time:
+  Create single-file timestamped backups of `draft_content.json` rather than cloning the entire multi-gigabyte project folder.
+
+--------------------------------------------------------------------------------
+
+[ISSUE-005] Decision Guide: When the Skill is Correct vs When It Causes Waste
+- Date: 2026-11-30
+- Summary:
+  - WRONG to use GUI skill: Background edits, adding captions/text, typography styling, timeline querying. Doing these via GUI consumes 50,000+ tokens and risks focus loss. Doing them via Draft JSON takes < 5,000 tokens in 1 turn.
+  - CORRECT to use GUI skill: Proprietary AI engine features (auto background removal/matting, video stabilization, vocal isolation), live user demonstration, and triggering final GPU export (`Ctrl+E`).
+================================================================================

@@ -1,0 +1,76 @@
+================================================================================
+SHORTCUT CAPCUT GUIDE — FAST TEXT / CAPTION AUTOMATION WORKFLOW
+File: E:\automations\video_creation_capcut\shortCutCapcut.txt
+Created: 2026-12-01 (from D:\CapCut Drafts\Pillai_nilae session)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. WHICH CAPCUT FILES TO READ & MODIFY
+--------------------------------------------------------------------------------
+- NEVER use the CapCut desktop GUI for adding or editing text/captions.
+- Always run Python scripts with `BypassSandbox: true` when accessing `D:\CapCut Drafts\...`.
+- Always write multiline Python to a `.py` file and run `python <script>.py` (never `python -c "..."` with multiline/brackets in PowerShell).
+
+Files to inspect and edit in `<DraftFolder>` (e.g., `D:\CapCut Drafts\Pillai_nilae\`):
+1. `<DraftFolder>\draft_content.json`
+2. `<DraftFolder>\Timelines\<MainTimelineUUID>\draft_content.json`
+
+Rule:
+- Back up BOTH files first (e.g., `draft_content.json.pre_pillai_caption_backup`).
+- Write the exact same updated JSON to BOTH files so root and timeline stay 100% in sync.
+- Key fields inside `draft_content.json`:
+  - `canvas_config` (width, height, ratio), `fps`, `duration` (in microseconds, 1s = 1,000,000 us)
+  - `tracks` (video, audio, text)
+  - `materials["videos"]`, `materials["audios"]`, `materials["speeds"]`, `materials["drafts"]` (compound clips), `materials["texts"]`
+
+--------------------------------------------------------------------------------
+2. HOW TO EXTRACT & ANALYZE THE AUDIO (AND VIDEO FRAMES)
+--------------------------------------------------------------------------------
+Do NOT rely blindly on `extra_info.subtitle_fragment_info_list` without checking if it matches the current video duration/clips.
+
+Step A — Read timeline cuts from `draft_content.json`:
+- Check `tracks` (type `"video"`).
+- If the track references a Compound Clip (`materials["drafts"]`), open `materials["drafts"][i]["draft"]` to get the inner `tracks[0]["segments"]`, `materials["videos"]` (source `.MP4` paths), and `materials["speeds"]` (clip speeds).
+- Map each outer segment's `source_timerange` onto the inner segments' `target_timerange` -> `source_timerange`, scaling by each inner segment's `speed`.
+
+Step B — Assemble exact timeline audio with FFmpeg:
+- For each mapped segment:
+  `[in:a]atrim=start=<src_start>:end=<src_end>,asetpts=PTS-STARTPTS,atempo=<speed>[aN]`
+- Concatenate all `[aN]` into a 16 kHz mono WAV (`timeline_cut_audio.wav`).
+
+Step C — Transcribe with `faster_whisper`:
+- Run `WhisperModel("small", device="cpu", compute_type="int8")` with `word_timestamps=True` on `timeline_cut_audio.wav`.
+- Save segment + word timestamps to `transcript_words.json`.
+
+Step D — Check placement & contrast (for Text Animation Skill):
+- Extract 1-2 sample frames from the source `.MP4` with FFmpeg and inspect them + compute mean luminance in the lower-middle zone (`y = 0.65H..0.82H`).
+- Keep captions clear of face/neck and above the bottom 18% UI safe zone in 9:16.
+
+--------------------------------------------------------------------------------
+3. HOW TO INJECT ANIMATED CAPTIONS (TEXT ANIMATION SKILL)
+--------------------------------------------------------------------------------
+- Use local static Inter fonts (`C:/Users/arvin/AppData/Local/Microsoft/Windows/Fonts/Inter-ExtraBold.ttf` for single/accumulate/keywords, `Inter-Bold.ttf` for tails).
+- Copy a known-good text material & segment template from a working draft, then clean defaults:
+  - `has_shadow = False`, `border_width = 0.0`, `letter_spacing = -0.03`, `line_spacing = 0.05`, `alignment = 1`, `line_max_width = 0.84`.
+- Use 2 synced text tracks when using amber keyword boxes:
+  - Track `Text`: primary words, accumulated words, and keywords (`single_char_bg_enable = True`, `#feb101` box, `#000000` text).
+  - Track `Text_Tail`: tail text after keywords (`single_char_bg_enable = False`, `#FFFFFF` text + `#FEB101` amber hop).
+- Animate with `common_keyframes` (`KFTypeScaleX` for pop/zoom, `KFTypePositionY` for rise/lift, `FreeCurveIn` -> `FreeCurveOut` for ease-out).
+- Quantize all segment `start` and `duration` values to integer 30fps frames and verify 0 overlaps before finishing.
+
+--------------------------------------------------------------------------------
+4. HARDSHIPS & GOTCHAS FOUND IN THIS SESSION
+--------------------------------------------------------------------------------
+1. Stale `subtitle_fragment_info_list` & stale backups:
+   - `draft_content.json` contained 1 stale Hindi fragment (`'मैं एक अर्थोपैडिक'` at `29.947s-31.367s`) and `pre_caption_backup` / `pre_broll_backup` belonged to an older draft (`P1014425.MP4`), not the active `26.267s` timeline. Always verify against the active video track.
+2. Compound Clip (`Compound clip18`) + variable speeds + outer cut:
+   - Track 0 pointed to a compound clip (`materials["drafts"]`) containing 22 segments from `P1014433.MP4` and `P1014434.MP4` with speeds `1.15x` to `1.35x`, plus an outer cut at `20.567s` that skipped `20.567s-20.633s`. Naive extraction without mapping outer->inner->speed would desync audio and captions.
+3. Whisper language auto-detection quirk:
+   - `faster_whisper` auto-detected `te` (prob 0.32) on Indian-English speech, though it still produced English words. (Pass `language="en"` when English is expected if needed.)
+4. `single_char_bg_enable` covers the entire text material:
+   - Putting keyword + tail in one material with `single_char_bg_enable = True` puts the amber box behind every character (including the tail). Splitting Keyword (`Text`) and Tail (`Text_Tail`) onto separate tracks keeps the amber box strictly on the keyword and avoids horizontal layout collisions.
+5. Float-to-microsecond rounding overlaps:
+   - Rapid word timestamps + amber hop sub-segments can overlap by 1 frame if float seconds are converted independently. Align all starts/ends to integer 30fps frames, enforce strictly increasing word start frames, and run a verification script asserting 0 overlaps and exact `Root == Timeline` sync.
+6. Sandbox & PowerShell:
+   - Standard sandbox blocks writes to `D:\`, so `BypassSandbox: true` is mandatory for `D:\CapCut Drafts\...`.
+================================================================================

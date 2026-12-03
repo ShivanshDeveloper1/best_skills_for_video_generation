@@ -1,0 +1,131 @@
+[
+  {
+    "id": "182942E7-90C8-4802-B841-1E8E41070C39",
+    "material_id": "",
+    "property_type": "KFTypeScaleX",
+    "keyframe_list": [
+      {
+        "id": "D6D22F2E-6F9C-4293-B7E6-2EEB73259637",
+        "curveType": "FreeCurveIn",
+        "time_offset": 0,
+        "left_control": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "right_control": {
+          "x": 349999.0,
+          "y": 0.0
+        },
+        "values": [
+          0.8561514427745918
+        ],
+        "string_value": "",
+        "graphID": ""
+      },
+      {
+        "id": "F80832E4-D510-49de-B575-F71253C7216F",
+        "curveType": "FreeCurveOut",
+        "time_offset": 1100000,
+        "left_control": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "right_control": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "values": [
+          0.9498286819022788
+        ],
+        "string_value": "",
+        "graphID": "12A5C5AE-0616-4f4d-AAEB-29B7981680FD"
+      }
+    ]
+  },
+  {
+    "id": "62D7053E-24D8-4ccd-9A39-2349E050246D",
+    "material_id": "",
+    "property_type": "KFTypePositionX",
+    "keyframe_list": [
+      {
+        "id": "0A83DCE7-D89A-4409-9FB2-981779179396",
+        "curveType": "Line",
+        "time_offset": 0,
+        "left_control": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "right_control": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "values": [
+          0.0
+        ],
+        "string_value": "",
+        "graphID": ""
+      },
+      {
+        "id": "823450EF-7313-46c9-9796-AA68A68A6080",
+        "curveType": "Line",
+        "time_offset": 1100000,
+        "left_control": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "right_control": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "values": [
+          0.0
+        ],
+        "string_value": "",
+        "graphID": ""
+      }
+    ]
+  },
+  {
+    "id": "921B3E9C-7D52-4b2b-8F30-C3941D604E7E",
+    "material_id": "",
+    "property_type": "KFTypePositionY",
+    "keyframe_list": [
+      {
+        "id": "9FCC3F83-69C4-4254-9BAF-C0BFA3383768",
+        "curveType": "Line",
+        "time_offset": 0,
+        "left_control": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "right_control": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "values": [
+          -0.5271706662616444
+        ],
+        "string_value": "",
+        "graphID": ""
+      },
+      {
+        "id": "6293C103-DF75-40f0-9DE1-96F6DF3AD2D7",
+        "curveType": "Line",
+        "time_offset": 1100000,
+        "left_control": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "right_control": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "values": [
+          -0.5453966686917779
+        ],
+        "string_value": "",
+        "graphID": ""
+      }
+    ]
+  }
+]

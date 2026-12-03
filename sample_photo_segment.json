@@ -1,0 +1,240 @@
+{
+  "id": "76554973-7338-460a-A64B-66548B5FD400",
+  "source_timerange": {
+    "start": 0,
+    "duration": 1266666
+  },
+  "target_timerange": {
+    "start": 633333,
+    "duration": 1266667
+  },
+  "render_timerange": {
+    "start": 0,
+    "duration": 0
+  },
+  "desc": "",
+  "state": 0,
+  "speed": 1.0,
+  "is_loop": false,
+  "is_tone_modify": false,
+  "reverse": false,
+  "intensifies_audio": false,
+  "cartoon": false,
+  "volume": 1.0,
+  "last_nonzero_volume": 1.0,
+  "clip": {
+    "scale": {
+      "x": 0.9498286819022788,
+      "y": 0.9498286819022788
+    },
+    "rotation": 0.0,
+    "rotation3d": [],
+    "transform": {
+      "x": 0.0,
+      "y": -0.5271706662616444
+    },
+    "flip": {
+      "vertical": false,
+      "horizontal": false
+    },
+    "alpha": 1.0
+  },
+  "uniform_scale": {
+    "on": true,
+    "value": 1.0
+  },
+  "material_id": "BD0EC28B-E6EC-4cd2-9F04-CE3C1F0DAE6A",
+  "extra_material_refs": [
+    "F814444A-48DB-4455-92DE-A5DC20BEB7D8",
+    "97FADC25-EBD8-4874-838B-DFE0629134C4",
+    "4B4EB86C-0065-4f7c-97F1-CA65821BB44A",
+    "393D6CDA-6F7A-4c77-8EEB-56F5FF27E310",
+    "C71C6089-B6DF-4916-97FC-C3E27F72E3FD",
+    "C3B12146-56DA-45be-A5FC-EEDC18F8C0BC",
+    "47899FF0-DEE5-4a2c-AF4A-94D2E62B602B",
+    "4F50D66B-7835-4c64-BF36-3C42F2886139",
+    "FCC17379-1557-4589-B85C-AB2420C6262C",
+    "B96C442E-73C4-4185-AC1E-DE862CF2F225",
+    "CC957EF0-66FE-4554-B5EB-9F29ED4191A7",
+    "BF7A9CC4-B7E1-40d2-A5C3-84815E34BE75",
+    "11BBB5C9-E133-45bc-A9F4-8B9DBB6A963C",
+    "D08DB224-C006-4601-9EA4-02F804BE1DF9",
+    "9720E205-A8C9-4c9a-852F-23EB6B889EE0",
+    "226E7E8F-B576-4b28-A621-BCA192E3B084",
+    "1D80098E-79C4-47cd-ACFB-6BD83086477A"
+  ],
+  "render_index": 5,
+  "keyframe_refs": [],
+  "enable_lut": true,
+  "enable_adjust": true,
+  "enable_hsl": true,
+  "visible": true,
+  "group_id": "",
+  "enable_color_curves": true,
+  "enable_hsl_curves": true,
+  "track_render_index": 0,
+  "hdr_settings": {
+    "mode": 1,
+    "intensity": 1.0,
+    "nits": 1000
+  },
+  "hdr_vivid_settings": null,
+  "enable_color_wheels": true,
+  "track_attribute": 0,
+  "is_placeholder": false,
+  "template_id": "",
+  "enable_smart_color_adjust": false,
+  "template_scene": "default",
+  "common_keyframes": [
+    {
+      "id": "182942E7-90C8-4802-B841-1E8E41070C39",
+      "material_id": "",
+      "property_type": "KFTypeScaleX",
+      "keyframe_list": [
+        {
+          "id": "D6D22F2E-6F9C-4293-B7E6-2EEB73259637",
+          "curveType": "FreeCurveIn",
+          "time_offset": 0,
+          "left_control": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "right_control": {
+            "x": 349999.0,
+            "y": 0.0
+          },
+          "values": [
+            0.8561514427745918
+          ],
+          "string_value": "",
+          "graphID": ""
+        },
+        {
+          "id": "F80832E4-D510-49de-B575-F71253C7216F",
+          "curveType": "FreeCurveOut",
+          "time_offset": 1100000,
+          "left_control": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "right_control": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "values": [
+            0.9498286819022788
+          ],
+          "string_value": "",
+          "graphID": "12A5C5AE-0616-4f4d-AAEB-29B7981680FD"
+        }
+      ]
+    },
+    {
+      "id": "62D7053E-24D8-4ccd-9A39-2349E050246D",
+      "material_id": "",
+      "property_type": "KFTypePositionX",
+      "keyframe_list": [
+        {
+          "id": "0A83DCE7-D89A-4409-9FB2-981779179396",
+          "curveType": "Line",
+          "time_offset": 0,
+          "left_control": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "right_control": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "values": [
+            0.0
+          ],
+          "string_value": "",
+          "graphID": ""
+        },
+        {
+          "id": "823450EF-7313-46c9-9796-AA68A68A6080",
+          "curveType": "Line",
+          "time_offset": 1100000,
+          "left_control": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "right_control": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "values": [
+            0.0
+          ],
+          "string_value": "",
+          "graphID": ""
+        }
+      ]
+    },
+    {
+      "id": "921B3E9C-7D52-4b2b-8F30-C3941D604E7E",
+      "material_id": "",
+      "property_type": "KFTypePositionY",
+      "keyframe_list": [
+        {
+          "id": "9FCC3F83-69C4-4254-9BAF-C0BFA3383768",
+          "curveType": "Line",
+          "time_offset": 0,
+          "left_control": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "right_control": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "values": [
+            -0.5271706662616444
+          ],
+          "string_value": "",
+          "graphID": ""
+        },
+        {
+          "id": "6293C103-DF75-40f0-9DE1-96F6DF3AD2D7",
+          "curveType": "Line",
+          "time_offset": 1100000,
+          "left_control": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "right_control": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "values": [
+            -0.5453966686917779
+          ],
+          "string_value": "",
+          "graphID": ""
+        }
+      ]
+    }
+  ],
+  "caption_info": null,
+  "responsive_layout": {
+    "enable": false,
+    "target_follow": "",
+    "size_layout": 0,
+    "horizontal_pos_layout": 0,
+    "vertical_pos_layout": 0
+  },
+  "enable_color_match_adjust": false,
+  "enable_color_correct_adjust": false,
+  "enable_adjust_mask": true,
+  "raw_segment_id": "",
+  "lyric_keyframes": null,
+  "enable_video_mask": true,
+  "digital_human_template_group_id": "",
+  "color_correct_alg_result": "",
+  "source": "segmentsourcenormal",
+  "enable_mask_stroke": false,
+  "enable_mask_shadow": false,
+  "enable_color_adjust_pro": false,
+  "segment_color_tag": ""
+}

@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "remotion-marketing-video": {
+      "source": "xsourabhsharma/remotion-marketing-video-skill",
+      "commit": "a7f01a8ffdab4c02f54a8a1649f1f40d32efd529",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "ae1e1cbb24edf02c06ff86eef18f19458d8c1ba262e08d7982558ad473d900a1"
+    }
+  }
+}
